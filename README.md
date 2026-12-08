@@ -1,5 +1,41 @@
 # JARVIS
 
+A permission-gated Python CLI AI assistant built on the **OpenAI Responses API** (`gpt-5.2` default), featuring a custom function registry, SQLite memory, SSRF-hardened web fetching, GitHub repository inspection, and optional voice/wake-word support.
+
+## Key Features
+- **Async Agent Orchestrator:** Provider-abstracted LLM loop with custom function tool-calling and structured `model_usage` logging.
+- **Permission-Gated Security Model:** Every tool is classified as `SAFE` (runs directly), `CONFIRM` (prompts user), or `DANGEROUS` (denied by policy).
+- **12 Built-in Tools:**
+  - **macOS & System:** `open_application`, `get_system_info`
+  - **Filesystem & Terminal:** `list_directory`, `read_file`, `terminal`
+  - **GitHub (Read-Only):** `list_repositories`, `inspect_repository`
+  - **SQLite Memory:** `remember_preference`, `get_preference`, `remember_project`, `get_project`
+  - **Hardened Browser Fetch:** `open_url` (public-IPv4 pinned, redirect-revalidated, 1 MiB / 30s limits)
+- **Optional Native Web Search:** Disabled by default (`WEB_SEARCH_ENABLED=false`) with per-turn request caps (`WEB_SEARCH_MAX_REQUESTS_PER_TURN`).
+
+## Tech Stack
+- **Language & Runtime:** Python 3.14, `uv`, `asyncio`
+- **AI & HTTP:** `openai>=3.0.0`, `httpx>=0.28.1`
+- **Validation & Config:** `pydantic>=2.13.4`, `pydantic-settings>=2.15.0`, `python-dotenv`
+- **Storage & Logging:** SQLite (`data/jarvis.db`), structured logs (`logs/jarvis.log`)
+- **Testing & Linting:** `pytest`, `pytest-asyncio`, `ruff`
+
+## Quick Start
+
+```sh
+# 1. Install dependencies
+uv sync
+
+# 2. Configure local environment variables
+cp .env.example .env
+# Add OPENAI_API_KEY and GITHUB_TOKEN to .env
+
+# 3. Run JARVIS CLI
+uv run python -m app.main
+```
+
+---
+
 ## Optional native web search
 
 Web search is disabled by default. To opt in for a process, run:
